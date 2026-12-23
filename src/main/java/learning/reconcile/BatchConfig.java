@@ -61,11 +61,8 @@ class BatchConfig {
         return row -> reconcile(row,jdbc);
     }
     Reconciled reconcile(Settlement row,JdbcTemplate jdbc) {
-        // A missing invoice and a mismatch are valid outcomes. Do not throw or silently skip them.
-        var amounts=jdbc.query("select amount from invoice where id=?",(rs,n)->rs.getBigDecimal(1),row.invoiceId());
-        BigDecimal expected=amounts.isEmpty()?null:amounts.get(0);
-        String status=expected==null?"MISSING_INVOICE":expected.compareTo(row.amount())==0?"MATCH":"MISMATCH";
-        return new Reconciled(row.invoiceId(),expected,row.amount(),status);
+        // TODO: Look up the invoice and classify match, mismatch, or missing invoice.
+        throw new UnsupportedOperationException("TODO implementation");
     }
     @Bean @StepScope
     ItemWriter<Reconciled> resultWriter(JdbcTemplate jdbc,FailureSwitch failure,@Value("#{jobParameters['runKey']}") String runKey) {
@@ -79,10 +76,7 @@ class BatchConfig {
         };
     }
     void writeResult(JdbcTemplate jdbc,String key,Reconciled row) {
-        // Unique key + upsert make replay of a result idempotent for this immutable input.
-        jdbc.update("""
-            insert into reconciliation_result(run_key,invoice_id,expected,actual,status) values(?,?,?,?,?)
-            on conflict(run_key,invoice_id) do update set expected=excluded.expected,actual=excluded.actual,status=excluded.status
-            """,key,row.invoiceId(),row.expected(),row.actual(),row.status());
+        // TODO: Persist a repeat-safe result using the unique run key and invoice ID.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 }
